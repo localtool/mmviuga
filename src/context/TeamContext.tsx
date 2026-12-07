@@ -29,6 +29,7 @@ interface TeamContextValue {
   loginWithPin: (shareholderId: string, pin: string) => boolean;
   openSwitchUser: () => void;
   closeSwitchUser: () => void;
+  logout: () => void;
   refreshAll: () => Promise<void>;
 }
 
@@ -64,12 +65,10 @@ export function TeamProvider({ children }: { children: React.ReactNode }) {
 
     refreshAll();
 
-    // Register PWA Service Worker
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
 
-    // Live Supabase Realtime subscription across all 4 tables
     const channel = supabase
       .channel('mmviuga-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shareholders' }, () => refreshAll())
@@ -100,7 +99,12 @@ export function TeamProvider({ children }: { children: React.ReactNode }) {
     if (currentUser) setIsSwitchingUser(false);
   };
 
-  // Clear invalid stored ID if shareholder was deleted
+  const logout = () => {
+    clearSavedShareholderId();
+    setCurrentUserId(null);
+    setIsSwitchingUser(false);
+  };
+
   useEffect(() => {
     if (!loading && currentUserId && shareholders.length > 0 && !currentUser) {
       clearSavedShareholderId();
@@ -121,6 +125,7 @@ export function TeamProvider({ children }: { children: React.ReactNode }) {
         loginWithPin,
         openSwitchUser,
         closeSwitchUser,
+        logout,
         refreshAll,
       }}
     >

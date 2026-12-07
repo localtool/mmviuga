@@ -5,7 +5,7 @@ import { useTeam } from '@/context/TeamContext';
 import { ArrowLeftRight } from 'lucide-react';
 
 export default function TopHeader() {
-  const { currentUser } = useTeam();
+  const { currentUser, openSwitchUser } = useTeam();
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-md">
@@ -25,7 +25,12 @@ export default function TopHeader() {
         </div>
 
         {currentUser && (
-          <div className="flex min-h-[40px] items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pr-3 pl-1.5 text-left">
+          <button
+            type="button"
+            onClick={openSwitchUser}
+            title="Switch user or log out"
+            className="flex min-h-[40px] items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pr-3 pl-1.5 text-left transition hover:border-blue-300 hover:bg-blue-50/50 active:scale-[0.98]"
+          >
             <span
               className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold text-white"
               style={{ backgroundColor: currentUser.avatar_color }}
@@ -36,7 +41,7 @@ export default function TopHeader() {
               {currentUser.name}
             </span>
             <ArrowLeftRight className="h-3.5 w-3.5 text-slate-400" />
-          </div>
+          </button>
         )}
       </div>
     </header>
